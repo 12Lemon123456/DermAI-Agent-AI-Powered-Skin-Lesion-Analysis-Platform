@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>医学图像处理AI智能体</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 左侧边栏：扣子风格 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-icon">◇</span>
+        <span class="logo-text">医学图像智能体</span>
+      </div>
+      <button type="button" class="btn-new-chat" id="btnNewChat">
+        <span class="btn-new-icon">+</span>
+        新对话
+      </button>
+      <div class="sidebar-history" id="sidebarHistory">
+        <div class="sidebar-history-head">
+          <span class="sidebar-history-title">旧对话</span>
+          <div class="sidebar-history-actions" id="sidebarHistoryActions" style="display:none;">
+            <label class="sidebar-history-check-all"><input type="checkbox" id="sidebarHistoryCheckAll" /> 全选</label>
+            <button type="button" class="sidebar-history-btn-delete" id="sidebarHistoryBtnDelete">删除选中</button>
+          </div>
+        </div>
+        <div class="sidebar-history-list" id="sidebarHistoryList"></div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">
+          <span class="nav-icon">▤</span>
+          技能商店
+        </a>
+        <a href="/docs" target="_blank" class="nav-item">
+          <span class="nav-icon">{}</span>
+          开发文档
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn-login">登录</button>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main">
+      <div class="content">
+        <!-- 欢迎 + 上传/输入区 -->
+        <section class="welcome" id="welcomeSection">
+          <h1 class="welcome-title">初次见面！你的工作伙伴已就位</h1>
+          <p class="welcome-desc">上传医学影像，获取病灶分割与病变分类报告</p>
+
+          <div class="input-wrap" id="inputWrap">
+            <div class="input-area" id="dropZone">
+              <input type="file" id="fileInput" accept="image/*" multiple hidden />
+              <span class="input-placeholder" id="inputPlaceholder">给我发消息或布置任务</span>
+              <span class="input-placeholder-file" id="inputFileName" style="display:none;"></span>
+              <span class="input-hint" id="inputHint">支持 JPG/PNG，单张建议 &lt; 10MB</span>
+            </div>
+            <div class="input-actions">
+              <span class="input-action input-action--at" id="triggerAt" title="快捷指令">@</span>
+              <span class="input-action" id="triggerUpload" title="上传图片">📎</span>
+              <span class="input-action" id="triggerTips" title="使用建议">💡</span>
+              <button type="button" class="input-send" id="analyzeBtn" disabled title="发送">
+                <span class="send-arrow">↑</span>
+              </button>
+            </div>
+            <div class="dropdown-wrap" id="atDropdownWrap" style="display:none;">
+              <div class="dropdown" id="atDropdown">
+                <button type="button" class="dropdown-item" data-at="all">上传并全部分析</button>
+                <button type="button" class="dropdown-item" data-at="clf">上传并皮肤分类</button>
+                <button type="button" class="dropdown-item" data-at="seg">上传并病灶分割</button>
+              </div>
+            </div>
+            <div class="popover" id="tipsPopover" style="display:none;">
+              <p>· 点击输入区或 📎 上传皮肤影像，支持多选</p>
+              <p>· 按 Enter：已选图则开始分析，未选图则打开选图</p>
+              <p>· 拖拽图片到输入框也可上传</p>
+              <p>· 分析完成后可查看概率扇形图与报告，并保存或继续分析</p>
+            </div>
+          </div>
+
+          <div class="pills-row">
+            <button type="button" class="pill" data-mode="all" title="分割 + 分类 + 报告，上传后一键全分析">全部分析</button>
+            <button type="button" class="pill" data-mode="clf" title="仅病变分类与 7 类概率饼图">皮肤分类</button>
+            <button type="button" class="pill" data-mode="seg" title="仅病灶区域分割图">病灶分割</button>
+            <button type="button" class="pill" data-mode="report" title="分割 + 分类，生成完整分析报告">生成报告</button>
+            <button type="button" class="pill pill--extra" id="pillWriting" title="切换到生成报告模式，上传影像即可生成完整报告">写作</button>
+            <button type="button" class="pill pill--extra" id="pillChart" title="切换到皮肤分类，上传后可查看概率饼图">图表</button>
+            <button type="button" class="pill pill--extra" id="pillHistory" title="查看过往分析记录与报告">历史</button>
+            <button type="button" class="pill pill--extra" id="pillSettings" title="默认勾选项与置信度阈值">设置</button>
+          </div>
+          <p class="pills-hint" id="pillsHint">全部分析：分割+分类+报告 · 皮肤分类：概率饼图 · 病灶分割：分割图 · 生成报告：完整报告</p>
+
+          <div class="suggestions">
+            <p class="suggestions-label">猜你想聊</p>
+            <div class="suggestion-cards">
+              <button type="button" class="suggestion-card suggestion-card--highlight" data-prompt="upload-clf">
+                <span class="card-title">上传皮肤病变图像，获取 7 类分类结果</span>
+                <span class="card-tag">猜你想聊</span>
+              </button>
+              <button type="button" class="suggestion-card" data-prompt="upload-seg">
+                <span class="card-title">上传影像，进行病灶区域分割</span>
+                <span class="card-tag">猜你想聊</span>
+              </button>
+              <button type="button" class="suggestion-card" data-prompt="upload-all">
+                <span class="card-title">上传影像，一键生成完整分析报告</span>
+                <span class="card-tag">全部分析</span>
+              </button>
+              <button type="button" class="suggestion-card" data-prompt="knowledge-7classes">
+                <span class="card-title">皮肤病变 7 类有哪些？如何区分 mel 与 nv？</span>
+                <span class="card-tag">学习研究</span>
+              </button>
+              <button type="button" class="suggestion-card" data-prompt="knowledge-confidence">
+                <span class="card-title">医学影像 AI 辅助诊断，如何解读置信度与复核建议？</span>
+                <span class="card-tag">聊热点</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="options-row" id="optionsRow">
+            <label class="option-chip">
+              <input type="checkbox" id="doSeg" checked />
+              <span>病灶分割</span>
+            </label>
+            <label class="option-chip">
+              <input type="checkbox" id="doClf" checked />
+              <span>病变分类</span>
+            </label>
+            <label class="option-chip option-chip--number">
+              <span>置信度阈值</span>
+              <input type="number" id="threshold" min="0" max="1" step="0.1" value="0.6" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 结果区：对话式 -->
+        <section class="results-wrap" id="resultsSection" hidden>
+          <div class="msg msg--user">
+            <div class="msg-avatar">我</div>
+            <div class="msg-body">
+              <p class="msg-label">已上传影像</p>
+              <div class="msg-preview" id="singlePreview"><img id="preview" alt="预览" /></div>
+              <div class="msg-preview msg-preview--multi" id="previewStrip" style="display:none"></div>
+            </div>
+          </div>
+          <div class="msg msg--assistant">
+            <div class="msg-avatar">AI</div>
+            <div class="msg-body">
+              <p class="msg-label">分析结果</p>
+              <div id="singleResultWrap">
+                <div class="result-cards">
+                  <div class="result-card" id="cardProb">
+                    <div class="result-card-title">概率图</div>
+                    <div class="result-card-img result-card-img--flex">
+                      <span class="no-data" id="noProbMsg">暂无结果</span>
+                      <img id="probImg" alt="概率图" />
+                      <div class="prob-bars" id="probBars" style="display:none;"></div>
+                    </div>
+                  </div>
+                  <div class="result-card" id="cardMask">
+                    <div class="result-card-title">分割结果</div>
+                    <div class="result-card-img">
+                      <span class="no-data" id="noMaskMsg">暂无结果</span>
+                      <span class="no-seg-hint" id="noSegHint" style="display:none;">未勾选病灶分割</span>
+                      <img id="maskImg" class="mask-pixel" alt="分割" />
+                    </div>
+                  </div>
+                </div>
+                <div class="report-card">
+                  <div class="report-card-title">📋 分析报告</div>
+                  <pre id="reportText" class="report-text"></pre>
+                </div>
+                <div class="report-card report-card--layman" id="laymanCard" hidden>
+                  <div class="report-card-title">💡 结果说明与建议</div>
+                  <div id="laymanContent" class="layman-content"></div>
+                </div>
+              </div>
+              <div id="multiResultContainer" class="multi-result-container" style="display:none;"></div>
+              <div id="multiResultByDisease" class="multi-result-by-disease" style="display:none;">
+                <h3 class="multi-result-by-disease-title">按疾病分组</h3>
+                <div id="multiResultByDiseaseContent"></div>
+              </div>
+              <div id="resultError" class="result-error" style="display:none;" role="alert"></div>
+              <div class="result-actions">
+                <button type="button" class="btn-result btn-back-list" id="btnBackToList" style="display:none;">返回列表</button>
+                <button type="button" class="btn-result btn-save" id="btnSaveResult">保存分析结果</button>
+                <button type="button" class="btn-result btn-continue" id="btnContinueAnalyze">继续分析</button>
+              </div>
+              <div class="chat-with-llm" id="chatWithLlm">
+                <p class="chat-with-llm-title">与星火大模型对话</p>
+                <p class="chat-with-llm-hint">可基于上方分析结果继续提问，大模型将结合报告内容回答（未分析时也可一般咨询）</p>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-row">
+                  <input type="text" class="chat-input" id="chatInput" placeholder="输入问题后回车或点击发送…" maxlength="2000" />
+                  <button type="button" class="btn-result btn-chat-send" id="chatSend">发送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="status" id="status"></div>
+
+      <div class="loading-overlay" id="loadingOverlay" hidden aria-hidden="true">
+        <div class="loading-spinner"></div>
+        <p class="loading-text" id="loadingText">分析中…</p>
+      </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 弹层：知识 / 设置 / 历史 -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden>
+    <div class="overlay-backdrop" id="overlayBackdrop"></div>
+    <div class="overlay-panel" id="overlayPanel">
+      <div class="overlay-header">
+        <h2 class="overlay-title" id="overlayTitle"></h2>
+        <button type="button" class="overlay-close" id="overlayClose" aria-label="关闭">×</button>
+      </div>
+      <div class="overlay-body" id="overlayBody"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

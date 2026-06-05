@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+config/xunfei.env
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Model weights (too large for GitHub)
+*.pt
+*.pth
+*.onnx
+*.ckpt
+checkpoints/*
+!checkpoints/.gitkeep
+
+# Data & uploads
+data/
+dataset/
+raw_data/
+uploads/*
+!uploads/.gitkeep
+reports/
+cache/
+temp/
+tmp/
+
+# Node (if added later)
+node_modules/
+
+# Test cache
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,46 @@
+flowchart TB
+  subgraph Client["展示层 · 前端"]
+    FE["React + TypeScript\n医学图像上传 · 结果可视化"]
+  end
+
+  subgraph Api["服务层 · 后端"]
+    API["FastAPI 医学图像 AI 服务\nRESTful API"]
+    subgraph ApiFunc["业务能力"]
+      INF["病变分类与推理"]
+      TRN_HOOK["训练流程编排 / 模型管理"]
+    end
+  end
+
+  subgraph Algo["核心算法方法"]
+    RN["ResNet 深度残差网络\n迁移学习 · 特征提取"]
+    ATTN["Attention 注意力机制\n病灶区域增强"]
+    FL["Focal Loss\n类别不平衡优化"]
+    DA["数据增强 Data Augmentation"]
+  end
+
+  subgraph Data["数据与预处理"]
+    DS["HAM10000 皮肤病数据集\nISIC · 7 类分类"]
+    CV["OpenCV 医学图像处理"]
+    ALB["Albumentations\n归一化 · 几何与颜色增强"]
+  end
+
+  subgraph Train["训练与加速"]
+    PT["PyTorch 深度学习训练"]
+    TPU["Kaggle TPU 加速\ntorch_xla"]
+  end
+
+  FE <-->|"HTTPS · JSON / 上传影像"| API
+  API --> INF
+  API --> TRN_HOOK
+  INF --> RN
+  INF --> ATTN
+  TRN_HOOK --> PT
+  PT --> TPU
+  PT --> FL
+  PT --> DA
+  DS --> CV
+  CV --> ALB
+  ALB --> PT
+  ALB --> INF
+  RN --- ATTN
+  FL --- DA
